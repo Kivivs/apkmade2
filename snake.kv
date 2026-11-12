@@ -159,8 +159,8 @@
                 orientation: 'vertical'
                 padding: dp(15)
                 spacing: dp(12)
-                size_hint: 0.8, None
-                height: dp(180)
+                size_hint: (0.8, None) if root.game_over else (0, 0)
+                height: dp(180) if root.game_over else 0
                 pos_hint: {'center_x': 0.5, 'center_y': 0.5}
                 opacity: 1 if root.game_over else 0
                 disabled: not root.game_over
