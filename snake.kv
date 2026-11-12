@@ -1,0 +1,187 @@
+<SnakePart>:
+    size_hint: None, None
+    canvas:
+        Color:
+            rgba: 0, 0.8, 0, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+<SnakeFood@Widget>:
+    size_hint: None, None
+    canvas:
+        Color:
+            rgba: 0.9, 0.1, 0.1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+<MenuScreen>:
+    canvas.before:
+        Color:
+            rgba: 0.1, 0.1, 0.1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(30)
+        spacing: dp(20)
+        size_hint: 0.85, None
+        height: dp(380)
+        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
+        Label:
+            text: 'ЗМЕЙКА'
+            font_size: dp(40)
+            bold: True
+            color: 0, 0.8, 0, 1
+
+        Button:
+            text: 'Играть'
+            font_size: dp(20)
+            on_release: root.manager.current = 'game'
+
+        Button:
+            text: 'Рекорды'
+            font_size: dp(20)
+            on_release: root.manager.current = 'records'
+
+        Button:
+            text: 'Выход'
+            font_size: dp(20)
+            on_release: app.stop()
+
+<RecordsScreen>:
+    records_list: records_list
+    canvas.before:
+        Color:
+            rgba: 0.1, 0.1, 0.1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(20)
+        spacing: dp(15)
+
+        Label:
+            text: 'ТОП 10 РЕЗУЛЬТАТОВ'
+            font_size: dp(24)
+            bold: True
+            size_hint_y: None
+            height: dp(50)
+
+        ScrollView:
+            do_scroll_x: False
+            do_scroll_y: True
+            BoxLayout:
+                id: records_list
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+
+        Button:
+            text: 'Назад в меню'
+            font_size: dp(20)
+            size_hint_y: None
+            height: dp(55)
+            on_release: root.manager.current = 'menu'
+
+<GameScreen>:
+    game_widget: game_widget
+    SnakeGame:
+        id: game_widget
+        size: root.size
+        pos: root.pos
+
+<SnakeGame>:
+    snake_container: snake_container
+    food_container: food_container
+    game_field: game_field
+
+    canvas.before:
+        Color:
+            rgba: 0.1, 0.1, 0.1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: 'vertical'
+        size: root.size
+        pos: root.pos
+
+        BoxLayout:
+            orientation: 'horizontal'
+            size_hint_y: None
+            height: dp(50)
+            padding: dp(10)
+            canvas.before:
+                Color:
+                    rgba: 0.15, 0.15, 0.15, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+            Label:
+                text: 'Счет: ' + str(root.score)
+                font_size: dp(22)
+                color: 1, 1, 1, 1
+                halign: 'left'
+                valign: 'middle'
+                text_size: self.size
+
+            Button:
+                text: 'Меню'
+                font_size: dp(16)
+                size_hint_x: None
+                width: dp(100)
+                on_release:
+                    root.cleanup()
+                    app.root.current = 'menu'
+
+        FloatLayout:
+            id: game_field
+
+            FloatLayout:
+                id: food_container
+                size_hint: 1, 1
+
+            FloatLayout:
+                id: snake_container
+                size_hint: 1, 1
+
+            BoxLayout:
+                orientation: 'vertical'
+                padding: dp(15)
+                spacing: dp(12)
+                size_hint: 0.8, None
+                height: dp(180)
+                pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+                opacity: 1 if root.game_over else 0
+                disabled: not root.game_over
+
+                canvas.before:
+                    Color:
+                        rgba: 0, 0, 0, 0.88
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(12),]
+
+                Label:
+                    text: 'ИГРА ОКОНЧЕНА'
+                    font_size: dp(24)
+                    bold: True
+                    color: 0.9, 0.1, 0.1, 1
+
+                Button:
+                    text: 'Играть снова'
+                    font_size: dp(18)
+                    size_hint_y: None
+                    height: dp(50)
+                    on_release: root.reset_game()
