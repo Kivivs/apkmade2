@@ -197,24 +197,28 @@ class SnakeGame(Widget):
         self._touch_start = touch.pos
         return True
 
-    def on_touch_up(self, touch):
-        if super().on_touch_up(touch):
+    def on_touch_move(self, touch):
+        if super().on_touch_move(touch):
             return True
         if not self._touch_start or self.game_over:
             return False
 
         dx = touch.x - self._touch_start[0]
         dy = touch.y - self._touch_start[1]
-        self._touch_start = None
+        min_swipe = dp(20)
 
-        min_swipe = dp(25)
-        if abs(dx) < min_swipe and abs(dy) < min_swipe:
+        if abs(dx) >= min_swipe or abs(dy) >= min_swipe:
+            if abs(dx) > abs(dy):
+                self.change_direction(1 if dx > 0 else -1, 0)
+            else:
+                self.change_direction(0, 1 if dy > 0 else -1)
+            self._touch_start = touch.pos
+        return True
+
+    def on_touch_up(self, touch):
+        if super().on_touch_up(touch):
             return True
-
-        if abs(dx) > abs(dy):
-            self.change_direction(1 if dx > 0 else -1, 0)
-        else:
-            self.change_direction(0, 1 if dy > 0 else -1)
+        self._touch_start = None
         return True
 
     def handle_key(self, key, scancode):
@@ -228,7 +232,7 @@ class SnakeGame(Widget):
             self.change_direction(1, 0)
         elif scancode == 21 and self.game_over:
             self.reset_game()
-        elif scancode in (41, 27):  # Esc или кнопка "Назад" на Android
+        elif scancode in (41, 27):
             self.cleanup()
             App.get_running_app().root.current = 'menu'
         return True
